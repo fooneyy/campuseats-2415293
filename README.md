@@ -17,5 +17,6 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Vendor Data Credits
 
-- Vendor 1: Iman Kitchen — my own shop.
-- Vendors 2–3: Shop data provided by classmates with matric numbers [2411551] and [2411761].
+- Vendor 1: Iman's Steakhouse — my own shop.
+- Vendors 2: Selera Malaysia [2411551] — my friend's shop
+- Vendor 3: Palas Coffee [2411761] — my friend's shop
