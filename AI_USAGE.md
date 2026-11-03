@@ -29,3 +29,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I kept, changed or rejected, and why: I kept and used the useful information that was required in used in the instruction of the Lab. Anything that was not part or useless to the Lab I rejected
 
 - One thing the AI got wrong and how I fixed it: There was a part where the AI said to me that the code had to be changed, but in fact, the instruction in the Lab said to only add the new code of line
+
+## Week 4
+- Tool(s): ChatGPT
+
+- What I asked for: Helping me complete CampusEats Week 4, including custom hooks, Context API, React Router, and my personal feature (Favourite Items).
+
+- What I kept, changed or rejected, and why: I kept the code and explanations that followed the Lab instructions. I also used the suggestions to fix errors and make the Favourite Items feature work correctly.
+
+- One thing the AI got wrong and how I fixed it: The AI initially suggested using the `link` CSS class for the Favourite button, which made the text invisible because it was white on a white background. I fixed this by changing the button class to `btn btn-outline`.
