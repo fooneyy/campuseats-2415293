@@ -1,12 +1,12 @@
 
 import { useCart } from '../hooks/useCart.js'
+import { useAuth } from '../hooks/useAuth.js'
+import { Link } from 'react-router'
 
 function MenuItemCard({ item, onAdd }) {
   const { favourites, toggleFavourite } = useCart()
-
-  const isFavourite = favourites.some(
-    (fav) => fav.id === item.id
-  )
+  const { user } = useAuth()
+  const isFavourite = favourites.includes(item.id)
 
   return (
     <article className="card menu-card">
@@ -19,13 +19,19 @@ function MenuItemCard({ item, onAdd }) {
       <p className="muted">{item.description}</p>
       <p className="price">RM {item.price.toFixed(2)}</p>
 
-      <button
-        type="button"
-        className="btn btn-outline"
-        onClick={() => toggleFavourite(item)}
-      >
-        {isFavourite ? '♥ Remove Favourite' : '♡ Add to Favourite'}
-      </button>
+      {user ? (
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={() => toggleFavourite(item)}
+        >
+          {isFavourite ? '♥ Remove Favourite' : '♡ Add to Favourite'}
+        </button>
+      ) : (
+        <p className="muted">
+          <Link to="/login">Log in to save favourites</Link>
+        </p>
+      )}
 
       <button
         className="btn"

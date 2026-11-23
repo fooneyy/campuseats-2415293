@@ -1,12 +1,23 @@
 
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 export function CartProvider({ children }) {
+  const { user } = useAuth()
+
+  return (
+    <CartState key={user?.uid ?? 'guest'} user={user}>
+      {children}
+    </CartState>
+  )
+}
+
+function CartState({ children, user }) {
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
   const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
   const [favourites, setFavourites] = useLocalStorage(
-    'campuseats-favourites',
+    user ? `ce-favs-${user.uid}` : null,
     []
   )
 
@@ -55,15 +66,13 @@ export function CartProvider({ children }) {
 
   function toggleFavourite(item) {
     setFavourites((prevFavourites) => {
-      const exists = prevFavourites.some(
-        (fav) => fav.id === item.id
-      )
+      const exists = prevFavourites.includes(item.id)
 
       if (exists) {
-        return prevFavourites.filter((fav) => fav.id !== item.id)
+        return prevFavourites.filter((id) => id !== item.id)
       }
 
-      return [...prevFavourites, item]
+      return [...prevFavourites, item.id]
     })
   }
 

@@ -38,3 +38,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I kept, changed or rejected, and why: I kept the code and explanations that followed the Lab instructions. I also used the suggestions to fix errors and make the Favourite Items feature work correctly.
 
 - One thing the AI got wrong and how I fixed it: The AI initially suggested using the `link` CSS class for the Favourite button, which made the text invisible because it was white on a white background. I fixed this by changing the button class to `btn btn-outline`.
+
+## Week 5
+- Tool(s): AI assistant in VS Code
+
+- What I asked for: Help setting up Firebase Authentication, protected routes, and account-specific favourites for CampusEats.
+
+- What I kept, changed or rejected, and why: I kept the Firebase Auth context and route protection changes, and changed favourites to store item IDs per signed-in user's UID so each account has its own list.
+
+- One thing the AI got wrong and how I fixed it: THe AI initially missed was that changing the `useLocalStorage` key alone does not reload state when users switch accounts. I fixed this by remounting the cart state when the signed-in user changes, so each account loads its own favourites.
