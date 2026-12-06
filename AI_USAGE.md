@@ -47,3 +47,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I kept, changed or rejected, and why: I kept the Firebase Auth context and route protection changes, and changed favourites to store item IDs per signed-in user's UID so each account has its own list.
 
 - One thing the AI got wrong and how I fixed it: THe AI initially missed was that changing the `useLocalStorage` key alone does not reload state when users switch accounts. I fixed this by remounting the cart state when the signed-in user changes, so each account loads its own favourites.
+
+## Week 6
+- Tool(s): AI assistant in VS Code
+
+- What I asked for: Step-by-step help with the CampusEats Week 6 lab, including Firestore orders, live order updates, favourites, and the M2 reflection and screenshots.
+
+- What I kept, changed or rejected, and why: I used the explanations that matched the lab and my project. I checked the function names and Firestore paths against my code before writing my reflection.
+
+- One thing the AI got wrong and how I fixed it: I did not notice a major coding error in the Week 6 guidance. I checked the suggested explanations against my code, including how `useMyOrders` updates orders from Firestore snapshots.

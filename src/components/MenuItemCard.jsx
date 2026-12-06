@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { Link } from 'react-router'
 
 function MenuItemCard({ item, onAdd }) {
-  const { favourites, toggleFavourite } = useCart()
+  const { favourites, favouritesError, toggleFavourite } = useCart()
   const { user } = useAuth()
   const isFavourite = favourites.includes(item.id)
 
@@ -31,6 +31,10 @@ function MenuItemCard({ item, onAdd }) {
         <p className="muted">
           <Link to="/login">Log in to save favourites</Link>
         </p>
+      )}
+
+      {favouritesError && (
+        <p className="field-error" role="alert">{favouritesError}</p>
       )}
 
       <button

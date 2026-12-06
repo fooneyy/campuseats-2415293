@@ -17,3 +17,13 @@ A fragment allows us to group multiple elements without adding an extra element 
 4. Name one benefit of splitting the UI into small components.
 
 Splitting the UI into small components makes the code easier to read, reuse and maintain. For example, we can reuse the same vendor card design for different vendors.
+
+# Week 6 reflection
+
+1. When I click Place order, the checkout form passes the details to `handlePlaceOrder` in `CartPage.jsx`. That function calls `placeOrders` with the signed-in user, cart, and checkout details. `placeOrders` groups the cart items by vendor and writes an order document for each vendor in a batch to the top-level `orders` collection. When the write succeeds, `handlePlaceOrder` clears the cart and takes me to the Orders page. The Orders page uses `useMyOrders`, which calls `subscribeToMyOrders` to listen for orders with my `studentUid`. The listener updates `orders` through `setOrders` when Firestore sends a snapshot, so I do not manually call `setOrders` after placing an order.
+
+2. The `orders` collection is top-level so orders can be queried by fields such as `studentUid`, regardless of which vendor they belong to. Each order also stores its `vendorId` to identify the vendor. The order copies `vendorName` and each item’s name and price so it keeps a record of what was ordered at that time. If a vendor changes its name or a menu item’s name or price changes later, the old order still shows the original information. Keeping these details in the order also means the Orders page can display them without fetching every vendor and menu item again.
+
+3. My personal feature is favourites. Each user’s favourites are stored in the `favourites/{uid}` document, where `itemIds` is an array of the favourite menu item IDs. In `src/services/favourites.js`, `subscribeToMyFavourites` listens to that document with Firestore’s `onSnapshot`. This line reads the item IDs from the document and uses an empty array if the document or field does not exist:
+
+onData(snapshot.exists() ? snapshot.data().itemIds ?? [] : [])

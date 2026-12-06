@@ -1,7 +1,12 @@
-
+import { useEffect, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
+import {
+  addFavourite,
+  removeFavourite,
+  subscribeToMyFavourites,
+} from '../services/favourites.js'
 
 export function CartProvider({ children }) {
   const { user } = useAuth()
@@ -15,30 +20,44 @@ export function CartProvider({ children }) {
 
 function CartState({ children, user }) {
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
-  const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
-  const [favourites, setFavourites] = useLocalStorage(
-    user ? `ce-favs-${user.uid}` : null,
-    []
-  )
+  const [favourites, setFavourites] = useState([])
+  const [favouritesError, setFavouritesError] = useState('')
+
+  useEffect(() => {
+    if (!user) {
+      setFavourites([])
+      return
+    }
+
+    setFavouritesError('')
+
+    const unsubscribe = subscribeToMyFavourites(
+      user.uid,
+      setFavourites,
+      (err) => setFavouritesError(err.message),
+    )
+
+    return unsubscribe
+  }, [user])
 
   const count = cart.reduce((total, line) => total + line.qty, 0)
 
   const total = cart.reduce(
     (sum, line) => sum + line.item.price * line.qty,
-    0
+    0,
   )
 
   function addToCart(item) {
     setCart((prevCart) => {
       const existing = prevCart.find(
-        (line) => line.item.id === item.id
+        (line) => line.item.id === item.id,
       )
 
       if (existing) {
         return prevCart.map((line) =>
           line.item.id === item.id
             ? { ...line, qty: line.qty + 1 }
-            : line
+            : line,
         )
       }
 
@@ -52,58 +71,48 @@ function CartState({ children, user }) {
         .map((line) =>
           line.item.id === itemId
             ? { ...line, qty: line.qty + delta }
-            : line
+            : line,
         )
-        .filter((line) => line.qty > 0)
+        .filter((line) => line.qty > 0),
     )
   }
 
   function removeFromCart(itemId) {
     setCart((prevCart) =>
-      prevCart.filter((line) => line.item.id !== itemId)
+      prevCart.filter((line) => line.item.id !== itemId),
     )
+  }
+
+  function clearCart() {
+    setCart([])
   }
 
   function toggleFavourite(item) {
-    setFavourites((prevFavourites) => {
-      const exists = prevFavourites.includes(item.id)
-
-      if (exists) {
-        return prevFavourites.filter((id) => id !== item.id)
-      }
-
-      return [...prevFavourites, item.id]
-    })
-  }
-
-  function placeOrder(details) {
-    const orderTotal = cart.reduce(
-      (sum, line) => sum + line.item.price * line.qty,
-      0
-    )
-
-    const newOrder = {
-      ...details,
-      items: cart,
-      total: orderTotal,
-      id: Date.now(),
+    if (!user) {
+      setFavouritesError('Log in to save favourites.')
+      return
     }
 
-    setOrders((prevOrders) => [...prevOrders, newOrder])
-    setCart([])
+    setFavouritesError('')
+    const isFavourite = favourites.includes(item.id)
+    const update = isFavourite
+      ? removeFavourite(user.uid, item.id)
+      : addFavourite(user.uid, item.id)
+
+    update.catch((err) => setFavouritesError(err.message))
   }
 
   const value = {
     cart,
-    orders,
     favourites,
+    favouritesError,
     count,
     total,
     addToCart,
     changeQty,
     removeFromCart,
+    clearCart,
     toggleFavourite,
-    placeOrder,
   }
 
   return (

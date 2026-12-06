@@ -12,6 +12,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import SeedPage from './pages/SeedPage.jsx'
 
 function Layout() {
   return (
@@ -42,12 +43,11 @@ function App() {
             />
           }
         />
-        <Route
-          path="vendor/:id"
-          element={<VendorPage vendors={vendors} />}
-        />
+        <Route path="vendor/:id" element={<VendorPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+
+        {import.meta.env.DEV && <Route path="seed" element={<SeedPage />} />}
 
         <Route element={<ProtectedRoute />}>
           <Route path="cart" element={<CartPage />} />
@@ -56,7 +56,14 @@ function App() {
 
         <Route
           path="favourites"
-          element={<FavouritesPage vendors={vendors} />}
+          element={
+            <FavouritesPage
+              vendors={vendors}
+              loading={loading}
+              error={error}
+              reload={reload}
+            />
+          }
         />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
