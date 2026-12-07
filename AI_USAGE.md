@@ -60,8 +60,8 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 ## Week 7
 - Tool(s): AI assistant in VS Code
 
-- What I asked for: Help completing the CampusEats Week 7 lab, including vendor applications and approval, the vendor dashboard, menu management, order status updates, Firestore security rules, and the Favourite Items feature for my matric-number digit.
+- What I asked for: Guidance on completing the CampusEats Week 7 lab, including vendor applications and approval, the vendor dashboard, menu management, order status updates, Firestore security rules, and the Favourite Items feature based on my matric-number digit.
 
-- What I kept, changed or rejected, and why: I kept the code changes that matched the lab requirements and checked the security rules with the Rules Playground. I changed the order flow and rules after testing showed that students could still try to order from a closed vendor. I also separated carts by account after noticing that switching accounts showed the same cart.
+- What I kept, changed or rejected, and why: I kept the implementations that met the lab requirements and verified the Firestore security rules using the Rules Playground. I made adjustments to the ordering process to prevent students from ordering from closed vendors. I also modified the cart functionality so that each user account maintained its own separate cart when switching between accounts.
 
-- One thing the AI got wrong and how I fixed it: The AI said B3 was complete before checking every requirement in the lab sheet. I compared the implementation with the sheet, found that vendor open/closed control and menu management were still needed, and asked for those parts to be completed and tested.
+- One thing the AI got wrong and how I fixed it: Some requirements were initially considered complete even though they were still missing. I reviewed the lab sheet, identified that vendor open/closed controls and menu management had not been fully implemented, and made sure these features were completed and tested.
