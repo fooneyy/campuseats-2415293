@@ -9,28 +9,65 @@ import {
   updateProfile,
 } from 'firebase/auth'
 import { auth } from '../firebase.js'
+import {
+  ensureUserProfile,
+  subscribeToProfile,
+} from '../services/users.js'
 import { AuthContext } from './auth-context.js'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    let stopProfile = () => {}
+
+    const stopAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      stopProfile()
       setUser(firebaseUser)
-      setLoading(false)
+
+      if (!firebaseUser) {
+        setProfile(null)
+        setLoading(false)
+        return
+      }
+
+      setLoading(true)
+
+      try {
+        await ensureUserProfile(firebaseUser)
+      } catch (err) {
+        console.error('Could not ensure user profile:', err)
+      }
+
+      stopProfile = subscribeToProfile(
+        firebaseUser.uid,
+        (nextProfile) => {
+          setProfile(nextProfile)
+          setLoading(false)
+        },
+        (err) => {
+          console.error('Profile subscription failed:', err)
+          setLoading(false)
+        },
+      )
     })
 
-    return unsubscribe
+    return () => {
+      stopAuth()
+      stopProfile()
+    }
   }, [])
 
   async function register(name, email, password) {
     const credential = await createUserWithEmailAndPassword(
       auth,
       email,
-      password
+      password,
     )
     await updateProfile(credential.user, { displayName: name })
+    await ensureUserProfile(credential.user, name)
     setUser({ ...credential.user, displayName: name })
   }
 
@@ -39,14 +76,26 @@ export function AuthProvider({ children }) {
   }
 
   function loginWithGoogle() {
-    return signInWithPopup(auth, new GoogleAuthProvider())
+    const provider = new GoogleAuthProvider()
+    provider.setCustomParameters({ prompt: 'select_account' })
+    return signInWithPopup(auth, provider)
   }
 
   function logout() {
     return signOut(auth)
   }
 
-  const value = { user, loading, register, login, loginWithGoogle, logout }
+  const role = profile?.role ?? null
+  const value = {
+    user,
+    profile,
+    role,
+    loading,
+    register,
+    login,
+    loginWithGoogle,
+    logout,
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

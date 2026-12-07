@@ -11,17 +11,25 @@ function VendorPage() {
   if (error) {
     return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
   }
-  if (!vendor) {
+  if (!vendor || vendor.approved !== true) {
     return <p>Vendor not found. <Link to="/">Back to vendors</Link></p>
   }
 
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }))
+  const items = menu.map((item) => ({
+    ...item,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+    vendorOpen: vendor.isOpen === true,
+  }))
 
   return (
     <section>
       <p><Link to="/">← All vendors</Link></p>
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">{vendor.location} · {vendor.openHours}</p>
+      {vendor.isOpen !== true && (
+        <p className="status closed">This vendor is closed and is not accepting orders.</p>
+      )}
       <MenuList items={items} />
     </section>
   )

@@ -2,33 +2,50 @@ import { useEffect, useState } from 'react'
 import { subscribeToVendors } from '../services/vendors.js'
 
 export function useVendors() {
-  const [vendors, setVendors] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [subscription, setSubscription] = useState({
+    reloadKey: 0,
+    vendors: [],
+    loading: true,
+    error: null,
+  })
+  const current = subscription.reloadKey === reloadKey
 
   useEffect(() => {
-    setLoading(true)
-    setError(null)
+    let active = true
+    const activeReloadKey = reloadKey
 
     const unsubscribe = subscribeToVendors(
       (data) => {
-        setVendors(data)
-        setLoading(false)
+        if (!active) return
+        setSubscription({
+          reloadKey: activeReloadKey,
+          vendors: data,
+          loading: false,
+          error: null,
+        })
       },
       (err) => {
-        setError(err.message)
-        setLoading(false)
+        if (!active) return
+        setSubscription({
+          reloadKey: activeReloadKey,
+          vendors: [],
+          loading: false,
+          error: err.message,
+        })
       },
     )
 
-    return unsubscribe
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [reloadKey])
 
   return {
-    vendors,
-    loading,
-    error,
+    vendors: current ? subscription.vendors : [],
+    loading: !current || subscription.loading,
+    error: current ? subscription.error : null,
     reload: () => setReloadKey((key) => key + 1),
   }
 }

@@ -7,6 +7,7 @@ function MenuItemCard({ item, onAdd }) {
   const { favourites, favouritesError, toggleFavourite } = useCart()
   const { user } = useAuth()
   const isFavourite = favourites.includes(item.id)
+  const vendorClosed = item.vendorOpen === false
 
   return (
     <article className="card menu-card">
@@ -39,10 +40,10 @@ function MenuItemCard({ item, onAdd }) {
 
       <button
         className="btn"
-        disabled={!item.available}
+        disabled={!item.available || vendorClosed}
         onClick={() => onAdd(item)}
       >
-        {item.available ? 'Add to cart' : 'Sold out'}
+        {vendorClosed ? 'Vendor closed' : item.available ? 'Add to cart' : 'Sold out'}
       </button>
     </article>
   )

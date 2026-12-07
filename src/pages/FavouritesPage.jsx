@@ -13,51 +13,72 @@ function FavouritesPage({
 }) {
   const { favourites, addToCart } = useCart()
   const { user } = useAuth()
-  const [menuItems, setMenuItems] = useState([])
-  const [menusLoading, setMenusLoading] = useState(true)
-  const [menuError, setMenuError] = useState('')
+  const [menuSubscription, setMenuSubscription] = useState({
+    key: null,
+    items: [],
+    loading: true,
+    error: '',
+  })
+  const vendorIds = vendors.map((vendor) => [vendor.id, vendor.name])
+  const subscriptionKey = JSON.stringify([user?.uid, vendorIds])
+  const currentSubscription = menuSubscription.key === subscriptionKey
+  const menuItems = currentSubscription ? menuSubscription.items : []
+  const menuError = currentSubscription ? menuSubscription.error : ''
+  const menusLoading =
+    Boolean(user) &&
+    !vendorsLoading &&
+    vendors.length > 0 &&
+    (!currentSubscription || menuSubscription.loading)
 
   useEffect(() => {
     if (!user || vendorsLoading) return
 
-    if (vendors.length === 0) {
-      setMenuItems([])
-      setMenusLoading(false)
-      return
-    }
+    if (vendors.length === 0) return
 
-    setMenusLoading(true)
-    setMenuError('')
-    setMenuItems([])
-
+    let active = true
+    const key = JSON.stringify([
+      user.uid,
+      vendors.map((vendor) => [vendor.id, vendor.name]),
+    ])
     const loadedVendors = new Set()
+    const errors = new Map()
+    const itemsByVendor = new Map()
     const unsubscribers = vendors.map((vendor) =>
       subscribeToMenu(
         vendor.id,
         (items) => {
+          if (!active) return
+          errors.delete(vendor.id)
+          loadedVendors.add(vendor.id)
           const itemsWithVendor = items.map((item) => ({
             ...item,
             vendorName: vendor.name,
+            vendorOpen: vendor.isOpen === true,
           }))
-
-          setMenuItems((current) => [
-            ...current.filter((item) => item.vendorId !== vendor.id),
-            ...itemsWithVendor,
-          ])
-
-          loadedVendors.add(vendor.id)
-          if (loadedVendors.size === vendors.length) {
-            setMenusLoading(false)
-          }
+          itemsByVendor.set(vendor.id, itemsWithVendor)
+          setMenuSubscription({
+            key,
+            items: [...itemsByVendor.values()].flat(),
+            loading:
+              loadedVendors.size < vendors.length && errors.size === 0,
+            error: errors.values().next().value ?? '',
+          })
         },
         (err) => {
-          setMenuError(err.message)
-          setMenusLoading(false)
+          if (!active) return
+          errors.set(vendor.id, err.message)
+          setMenuSubscription({
+            key,
+            items: [...itemsByVendor.values()].flat(),
+            loading: false,
+            error: errors.values().next().value ?? '',
+          })
         },
       ),
     )
 
     return () => {
+      active = false
       unsubscribers.forEach((unsubscribe) => unsubscribe())
     }
   }, [user, vendors, vendorsLoading])

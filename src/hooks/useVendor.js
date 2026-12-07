@@ -1,28 +1,29 @@
-import { useEffect, useState } from 'react'
 import { subscribeToVendor, subscribeToMenu } from '../services/vendors.js'
+import { useSubscription } from './useSubscription.js'
 
 export function useVendor(vendorId) {
-  const [vendor, setVendor] = useState(undefined)
-  const [menu, setMenu] = useState([])
-  const [error, setError] = useState(null)
+  const vendorSubscription = useSubscription(
+    subscribeToVendor,
+    [vendorId],
+  )
+  const approvedVendorId =
+    vendorSubscription.data?.approved === true ? vendorId : null
+  const menuSubscription = useSubscription(
+    subscribeToMenu,
+    [approvedVendorId],
+    [],
+  )
 
-  useEffect(() => {
-    const stopVendor = subscribeToVendor(
-      vendorId,
-      setVendor,
-      (err) => setError(err.message),
-    )
-    const stopMenu = subscribeToMenu(
-      vendorId,
-      setMenu,
-      (err) => setError(err.message),
-    )
-
-    return () => {
-      stopVendor()
-      stopMenu()
-    }
-  }, [vendorId])
-
-  return { vendor, menu, loading: vendor === undefined && !error, error }
+  return {
+    vendor: vendorSubscription.data,
+    menu: menuSubscription.data,
+    loading:
+      vendorSubscription.loading ||
+      (vendorSubscription.data?.approved === true && menuSubscription.loading),
+    error:
+      vendorSubscription.error ??
+      (vendorSubscription.data?.approved === true
+        ? menuSubscription.error
+        : null),
+  }
 }

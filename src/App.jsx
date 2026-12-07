@@ -12,7 +12,11 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import RoleRoute from './components/RoleRoute.jsx'
 import SeedPage from './pages/SeedPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
+import BecomeVendorPage from './pages/BecomeVendorPage.jsx'
+import VendorDashboardPage from './pages/VendorDashboardPage.jsx'
 
 function Layout() {
   return (
@@ -47,11 +51,27 @@ function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
 
-        {import.meta.env.DEV && <Route path="seed" element={<SeedPage />} />}
+        {import.meta.env.DEV && (
+          <Route element={<RoleRoute roles={['admin']} />}>
+            <Route path="seed" element={<SeedPage />} />
+          </Route>
+        )}
 
         <Route element={<ProtectedRoute />}>
           <Route path="cart" element={<CartPage />} />
           <Route path="orders" element={<OrdersPage />} />
+        </Route>
+
+        <Route element={<RoleRoute roles={['vendor']} />}>
+          <Route path="dashboard" element={<VendorDashboardPage />} />
+        </Route>
+
+        <Route element={<RoleRoute roles={['admin']} />}>
+          <Route path="admin" element={<AdminPage />} />
+        </Route>
+
+        <Route element={<RoleRoute roles={['student']} />}>
+          <Route path="become-vendor" element={<BecomeVendorPage />} />
         </Route>
 
         <Route

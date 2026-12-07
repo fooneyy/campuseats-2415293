@@ -1,11 +1,11 @@
-const STEPS = ['Received', 'Preparing', 'Ready', 'Collected']
+import { STATUSES } from '../services/orders.js'
 
 function OrderStatus({ status }) {
-  const index = STEPS.indexOf(status)
+  const index = STATUSES.indexOf(status)
 
   return (
     <ol className="status-steps" aria-label={`Status: ${status}`}>
-      {STEPS.map((step, i) => (
+      {STATUSES.map((step, i) => (
         <li key={step} className={i <= index ? 'done' : ''}>
           {step}
         </li>

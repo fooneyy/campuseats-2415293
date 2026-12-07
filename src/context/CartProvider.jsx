@@ -19,21 +19,20 @@ export function CartProvider({ children }) {
 }
 
 function CartState({ children, user }) {
-  const [cart, setCart] = useLocalStorage('campuseats-cart', [])
+  const cartKey = `campuseats-cart-${user?.uid ?? 'guest'}`
+  const [cart, setCart] = useLocalStorage(cartKey, [])
   const [favourites, setFavourites] = useState([])
   const [favouritesError, setFavouritesError] = useState('')
 
   useEffect(() => {
-    if (!user) {
-      setFavourites([])
-      return
-    }
-
-    setFavouritesError('')
+    if (!user) return
 
     const unsubscribe = subscribeToMyFavourites(
       user.uid,
-      setFavourites,
+      (items) => {
+        setFavourites(items)
+        setFavouritesError('')
+      },
       (err) => setFavouritesError(err.message),
     )
 
