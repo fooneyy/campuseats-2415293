@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Outlet } from 'react-router'
 import { useVendors } from './hooks/useVendors.js'
 
@@ -13,17 +14,21 @@ import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import RoleRoute from './components/RoleRoute.jsx'
-import SeedPage from './pages/SeedPage.jsx'
-import AdminPage from './pages/AdminPage.jsx'
 import BecomeVendorPage from './pages/BecomeVendorPage.jsx'
-import VendorDashboardPage from './pages/VendorDashboardPage.jsx'
+import { Loading } from './components/Status.jsx'
+
+const SeedPage = lazy(() => import('./pages/SeedPage.jsx'))
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'))
+const VendorDashboardPage = lazy(() => import('./pages/VendorDashboardPage.jsx'))
 
 function Layout() {
   return (
     <>
       <Header />
       <main className="container">
-        <Outlet />
+        <Suspense fallback={<Loading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </>

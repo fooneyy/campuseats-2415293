@@ -11,7 +11,12 @@ function FavouritesPage({
   error: vendorsError,
   reload,
 }) {
-  const { favourites, addToCart } = useCart()
+  const {
+    favourites,
+    favouritesError,
+    addToCart,
+    toggleFavourite,
+  } = useCart()
   const { user } = useAuth()
   const [menuSubscription, setMenuSubscription] = useState({
     key: null,
@@ -140,6 +145,9 @@ function FavouritesPage({
             key={item.id}
             item={item}
             onAdd={addToCart}
+            isFavourite
+            favouritesError={favouritesError}
+            toggleFavourite={toggleFavourite}
           />
         ))}
       </div>

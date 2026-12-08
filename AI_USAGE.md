@@ -65,3 +65,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I kept, changed or rejected, and why: I kept the implementations that met the lab requirements and verified the Firestore security rules using the Rules Playground. I made adjustments to the ordering process to prevent students from ordering from closed vendors. I also modified the cart functionality so that each user account maintained its own separate cart when switching between accounts.
 
 - One thing the AI got wrong and how I fixed it: Some requirements were initially considered complete even though they were still missing. I reviewed the lab sheet, identified that vendor open/closed controls and menu management had not been fully implemented, and made sure these features were completed and tested.
+
+## Week 8
+- Tool(s): AI assistant in VS Code
+
+- What I asked for: Step-by-step help with Week 8 performance changes, Vitest and React Testing Library, Firebase Hosting, and the Week 8 Favourite Items feature.
+
+- What I kept, changed or rejected, and why: I kept the memoization and lazy-loading changes, added tests for checkout validation, menu cards, protected routes, and favourite toggling, and deployed the app with its Firestore rules. I used the existing `Layout` function in `App.jsx` for the Suspense wrapper instead of creating a separate `Layout.jsx`.
+
+- One thing the AI got wrong and how I fixed it: The AI initially looked for a separate `src/components/Layout.jsx` based on the lab sheet. I checked the project structure, found `Layout` inside `App.jsx`, and kept the Suspense wrapper there.

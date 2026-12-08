@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -7,6 +7,7 @@ import {
   removeFavourite,
   subscribeToMyFavourites,
 } from '../services/favourites.js'
+import { toggleFavourite as toggleFavouriteId } from '../features.js'
 
 export function CartProvider({ children }) {
   const { user } = useAuth()
@@ -46,7 +47,7 @@ function CartState({ children, user }) {
     0,
   )
 
-  function addToCart(item) {
+  const addToCart = useCallback((item) => {
     setCart((prevCart) => {
       const existing = prevCart.find(
         (line) => line.item.id === item.id,
@@ -62,9 +63,9 @@ function CartState({ children, user }) {
 
       return [...prevCart, { item, qty: 1 }]
     })
-  }
+  }, [setCart])
 
-  function changeQty(itemId, delta) {
+  const changeQty = useCallback((itemId, delta) => {
     setCart((prevCart) =>
       prevCart
         .map((line) =>
@@ -74,34 +75,35 @@ function CartState({ children, user }) {
         )
         .filter((line) => line.qty > 0),
     )
-  }
+  }, [setCart])
 
-  function removeFromCart(itemId) {
+  const removeFromCart = useCallback((itemId) => {
     setCart((prevCart) =>
       prevCart.filter((line) => line.item.id !== itemId),
     )
-  }
+  }, [setCart])
 
-  function clearCart() {
+  const clearCart = useCallback(() => {
     setCart([])
-  }
+  }, [setCart])
 
-  function toggleFavourite(item) {
+  const toggleFavourite = useCallback((item) => {
     if (!user) {
       setFavouritesError('Log in to save favourites.')
       return
     }
 
     setFavouritesError('')
-    const isFavourite = favourites.includes(item.id)
-    const update = isFavourite
-      ? removeFavourite(user.uid, item.id)
-      : addFavourite(user.uid, item.id)
+    const updatedFavourites = toggleFavouriteId(favourites, item.id)
+    const shouldAdd = updatedFavourites.includes(item.id)
+    const update = shouldAdd
+      ? addFavourite(user.uid, item.id)
+      : removeFavourite(user.uid, item.id)
 
     update.catch((err) => setFavouritesError(err.message))
-  }
+  }, [favourites, user])
 
-  const value = {
+  const value = useMemo(() => ({
     cart,
     favourites,
     favouritesError,
@@ -112,7 +114,18 @@ function CartState({ children, user }) {
     removeFromCart,
     clearCart,
     toggleFavourite,
-  }
+  }), [
+    cart,
+    favourites,
+    favouritesError,
+    count,
+    total,
+    addToCart,
+    changeQty,
+    removeFromCart,
+    clearCart,
+    toggleFavourite,
+  ])
 
   return (
     <CartContext.Provider value={value}>

@@ -1,12 +1,16 @@
 
-import { useCart } from '../hooks/useCart.js'
+import { memo } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { Link } from 'react-router'
 
-function MenuItemCard({ item, onAdd }) {
-  const { favourites, favouritesError, toggleFavourite } = useCart()
+function MenuItemCard({
+  item,
+  onAdd,
+  isFavourite,
+  favouritesError,
+  toggleFavourite,
+}) {
   const { user } = useAuth()
-  const isFavourite = favourites.includes(item.id)
   const vendorClosed = item.vendorOpen === false
 
   return (
@@ -49,4 +53,4 @@ function MenuItemCard({ item, onAdd }) {
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard)
